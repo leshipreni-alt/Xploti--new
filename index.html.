@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XPLOTI - Online Services</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#090e1b;
+color:white;
+font-family:Arial,sans-serif;
+}
+header{
+text-align:center;
+padding:40px 15px;
+}
+.logo{
+font-size:42px;
+font-weight:bold;
+letter-spacing:6px;
+color:#39dfa5;
+}
+header p{color:#aaa}
+main{
+max-width:550px;
+margin:20px auto;
+padding:25px;
+background:#151e32;
+border-radius:16px;
+}
+h2{text-align:center}
+.description{
+color:#bbc4d5;
+text-align:center;
+line-height:1.6;
+}
+label{
+display:block;
+margin:18px 0 8px;
+font-weight:bold;
+}
+input,textarea{
+width:100%;
+padding:14px;
+border-radius:9px;
+border:1px solid #394765;
+background:#0b1428;
+color:white;
+font-size:16px;
+}
+textarea{height:110px}
+button{
+width:100%;
+padding:16px;
+margin-top:22px;
+border:0;
+border-radius:9px;
+background:#39dfa5;
+font-weight:bold;
+font-size:16px;
+cursor:pointer;
+}
+button:disabled{opacity:.6}
+#message{
+margin-top:18px;
+text-align:center;
+line-height:1.5;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<div class="logo">XPLOTI</div>
+<p>ONLINE SERVICES & ORDERS</p>
+</header>
+
+<main>
+<h2>Dërgo kërkesën tënde</h2>
+
+<p class="description">
+Plotëso formularin dhe ne do të kontaktojmë për kërkesën tënde.
+</p>
+
+<form id="orderForm">
+
+<label>Emri dhe mbiemri</label>
+<input id="name" required>
+
+<label>Numri i telefonit / WhatsApp</label>
+<input id="phone" required>
+
+<label>Email (opsionale)</label>
+<input id="email" type="email">
+
+<label>Çfarë numri kërkon?</label>
+<input id="country" placeholder="P.sh. Numër Kolumbian" required>
+
+<label>Detajet e kërkesës</label>
+<textarea id="details" required></textarea>
+
+<button id="submitBtn" type="submit">
+DËRGO POROSINË
+</button>
+
+<div id="message"></div>
+
+</form>
+</main>
+
+<script type="module">
+
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://vnlasppdoerulrbhxatt.supabase.co";
+
+const SUPABASE_KEY = "sb_publishable_FNtQNBaBXh1zBM2y-nig3g_y_r5j7sS";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+const form = document.getElementById("orderForm");
+const button = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+
+form.addEventListener("submit", async function(e){
+
+e.preventDefault();
+
+button.disabled = true;
+button.textContent = "DUKE DËRGUAR...";
+message.textContent = "";
+
+const order = {
+customer_name: document.getElementById("name").value.trim(),
+customer_phone: document.getElementById("phone").value.trim(),
+customer_email: document.getElementById("email").value.trim() || null,
+country_name: document.getElementById("country").value.trim(),
+status: "E re",
+request_details: document.getElementById("details").value.trim()
+};
+
+try {
+
+const {error} = await supabase
+.from("orders")
+.insert(order);
+
+if(error) throw error;
+
+message.textContent = "Porosia u regjistrua me sukses!";
+message.style.color = "#39dfa5";
+
+form.reset();
+
+} catch(error) {
+
+console.error(error);
+
+message.textContent = "Gabim! Porosia nuk u ruajt. Provo përsëri.";
+message.style.color = "#ff7777";
+
+} finally {
+
+button.disabled = false;
+button.textContent = "DËRGO POROSINË";
+
+}
+
+});
+
+</script>
+
+</body>
+</html>
