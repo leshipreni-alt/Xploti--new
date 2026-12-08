@@ -1,1 +1,99 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XPLOTI</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:white;font-family:Arial,sans-serif}
+header{text-align:center;padding:35px 15px}
+.logo{font-size:38px;font-weight:bold;letter-spacing:5px;color:#42d6a0}
+header p{color:#aaa}
+main{max-width:550px;margin:20px auto;padding:25px;background:#151d32;border-radius:16px}
+h2{text-align:center}
+p{color:#bbc4d5;line-height:1.5}
+label{display:block;margin:17px 0 7px;font-weight:bold}
+input,textarea{width:100%;padding:14px;border-radius:9px;border:1px solid #394765;background:#0b1428;color:white;font-size:16px}
+textarea{height:110px}
+button{width:100%;padding:15px;margin-top:22px;border:0;border-radius:9px;background:#42d6a0;font-size:16px;font-weight:bold;cursor:pointer}
+#message{margin-top:15px;text-align:center}
+</style>
+</head>
+<body>
 
+<header>
+<div class="logo">XPLOTI</div>
+<p>ONLINE SERVICES & ORDERS</p>
+</header>
+
+<main>
+<h2>Dërgo porosinë tënde</h2>
+<p>Plotëso formularin dhe ekipi ynë do të kontaktojë me ty.</p>
+
+<form id="orderForm">
+<label>Emri dhe mbiemri</label>
+<input id="name" required>
+
+<label>Numri i telefonit / WhatsApp</label>
+<input id="phone" required>
+
+<label>Email (opsionale)</label>
+<input id="email" type="email">
+
+<label>Çfarë numri kërkon?</label>
+<input id="country" placeholder="P.sh. Numër Kolumbian" required>
+
+<label>Detajet e kërkesës</label>
+<textarea id="details" required></textarea>
+
+<button id="submitBtn" type="submit">DËRGO POROSINË</button>
+<div id="message"></div>
+</form>
+</main>
+
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+const SUPABASE_URL = "https://vhjqrgmpqwbsmmjcxhje.supabase.co";
+const SUPABASE_KEY = "sb_publishable_5CLgHRHP-px6SHA7k3N0cA_JhUj7MnT";
+
+const supabase = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+document.getElementById("orderForm").addEventListener("submit", async function(e){
+e.preventDefault();
+
+const button = document.getElementById("submitBtn");
+const message = document.getElementById("message");
+
+button.disabled = true;
+button.textContent = "DUKE DËRGUAR...";
+
+const order = {
+customer_name: document.getElementById("name").value.trim(),
+customer_phone: document.getElementById("phone").value.trim(),
+customer_email: document.getElementById("email").value.trim() || null,
+country_name: document.getElementById("country").value.trim(),
+status: "E re",
+request_details: document.getElementById("details").value.trim()
+};
+
+const {error} = await supabase.from("orders").insert(order);
+
+if(error){
+console.error(error);
+message.textContent = "Gabim gjatë regjistrimit të porosisë!";
+message.style.color = "#ff7777";
+}else{
+message.textContent = "Porosia u regjistrua me sukses!";
+message.style.color = "#42d6a0";
+this.reset();
+}
+
+button.disabled = false;
+button.textContent = "DËRGO POROSINË";
+});
+</script>
+
+</body>
+</html>
